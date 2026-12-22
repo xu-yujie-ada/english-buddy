@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>英语陪练 · 原型</title>
+<link rel="stylesheet" href="style.css">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<script src="sync.js"></script>
+</head>
+<body>
+<aside class="pc-side" id="pcSide">
+  <div class="pc-kicker">WORKBUDDY ONLINE APP</div>
+  <h1>英语陪练 · 原型</h1>
+  <p class="pc-desc">只在学过的内容里练习<br>幼儿园启蒙 · 每天 5–10 分钟</p>
+  <div class="pc-badges"><span>孩子端 · 做题</span><span>父母端 · 管理</span><span>两端实时共享</span></div>
+  <button class="pc-btn" id="pcChild">打开孩子端</button>
+  <button class="pc-btn ghost" id="pcParent">打开父母端</button>
+  <div class="pc-links">
+    <div class="pc-link-title">两个入口网址</div>
+    <a id="pcLinkPc" href="?view=pc">PC 端（桌面布局）</a>
+    <a id="pcLinkMobile" href="./">移动端（铺满屏幕）</a>
+  </div>
+  <p class="pc-note">同一个在线应用，PC 端网址带 ?view=pc 显示桌面说明栏；手机打开主链接会自动铺满屏幕。父母端录入的内容存到共享空间，孩子端几秒内自动看到。</p>
+</aside>
+<div class="stage">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screen">
+
+      <div class="topbar">
+        <span class="sync-dot" id="syncDot"></span>
+        <span class="topbar-label" id="topbarLabel">演示账号 · 本机已保存</span>
+        <div class="role-switch" id="roleSwitch">
+          <button class="on" data-role="child">孩子</button>
+          <button data-role="parent">父母</button>
+        </div>
+      </div>
+
+      <!-- 孩子端：首页 -->
+      <section class="view active" id="viewHome">
+        <div class="home-hero">
+          <div class="hero-ring" id="heroRing">
+            <span class="hero-num" id="heroNum">0</span>
+            <span class="hero-cap">能说出</span>
+          </div>
+          <button class="big-start" id="btnStart" aria-label="开始练习"><span class="tri"></span></button>
+          <div class="home-title">开始练习</div>
+          <div class="home-sub" id="homeSub">今天约 6 分钟</div>
+          <button class="speak-btn" id="btnGuide" aria-label="再听一次引导"><span class="spk"></span></button>
+        </div>
+        <div class="new-bar" id="newBar" hidden></div>
+        <div class="home-foot" id="homeFoot">打开就能练，随时可以停</div>
+      </section>
+
+      <!-- 孩子端：练习 -->
+      <section class="view" id="viewPlay">
+        <div class="play-head">
+          <div class="dots" id="dots"></div>
+          <button class="quit" id="btnQuit" aria-label="结束练习">×</button>
+        </div>
+        <div class="play-body" id="playBody"></div>
+        <div class="play-foot" id="playFoot"></div>
+      </section>
+
+      <!-- 孩子端：结束 -->
+      <section class="view" id="viewFinish">
+        <div class="finish-badge"><span class="check"></span></div>
+        <div class="finish-title">练完啦</div>
+        <div class="finish-stat" id="finishStat"></div>
+        <video class="reward-video" id="rewardVideo" controls playsinline></video>
+        <div class="reward-cap">听一小段 · 磨耳朵</div>
+        <button class="pill primary" id="btnAgain">再来一组</button>
+        <button class="pill ghost" id="btnHome">回到首页</button>
+      </section>
+
+      <!-- 父母端 -->
+      <section class="view pa" id="viewParentApp">
+        <div class="pa-head">
+          <h2>父母端</h2>
+          <span id="paSub">录入 · 组卷 · 看完成情况</span>
+        </div>
+        <div class="pa-scroll">
+
+          <!-- 录入 -->
+          <div class="pa-page active" id="pageInput">
+            <div class="panel">
+              <h3>上传学习内容</h3>
+              <p class="note">选 PPT / PDF / 视频 → 登记素材，并把预计可提取的词句写进共享词库，孩子端几秒内自动收到。浏览器不跑解析脚本，深度扩充仍可重跑 tools/parse_materials.py。</p>
+              <button class="pill small" id="btnUpload">选择文件</button>
+              <input type="file" id="fileUpload" accept=".pdf,.pptx,.mp4" multiple hidden>
+              <div class="sync-state" id="uploadState"></div>
+            </div>
+            <div class="panel">
+              <h3>解析结果预览</h3>
+              <div id="previewBox" class="preview-box"><p class="note">还没有上传素材。</p></div>
+            </div>
+            <div class="panel">
+              <h3>直接录入词句</h3>
+              <p class="note">每行一条，格式「英文 | 中文」，纯英文也可以。加完立刻同步到孩子端。</p>
+              <textarea id="customInput" class="ta" rows="4" placeholder="apple | 苹果&#10;Where is water? | 水在哪里"></textarea>
+              <div class="btn-row" style="margin-top:10px">
+                <button class="pill small" id="btnAddCustom">添加到共享词库</button>
+              </div>
+              <div class="sync-state" id="customState"></div>
+            </div>
+            <div class="panel">
+              <h3>素材队列</h3>
+              <div id="materialList" class="mat-list"></div>
+              <div class="src-line" id="srcLine"></div>
+            </div>
+          </div>
+
+          <!-- 组卷 -->
+          <div class="pa-page" id="pagePaper">
+            <div class="panel">
+              <h3>按主题题量自动成卷</h3>
+              <div class="field-label">选主题（可多选）</div>
+              <div class="chips" id="themeChips"></div>
+              <div class="field-label">题量</div>
+              <div class="seg" id="sizeSeg"></div>
+              <div class="field-label">题型侧重</div>
+              <div class="seg" id="mixSeg"></div>
+              <button class="pill" id="btnMakePaper">生成卷子并设为下一组</button>
+              <div class="sync-state" id="paperState"></div>
+            </div>
+            <div class="panel">
+              <h3>卷子列表</h3>
+              <div id="paperList" class="paper-list"></div>
+            </div>
+          </div>
+
+          <!-- 看板 -->
+          <div class="pa-page" id="pageBoard">
+            <div class="remind" id="remindBar" hidden></div>
+            <div class="stat-row">
+              <div class="stat"><b id="stToday">0</b><span>今天练了几张</span></div>
+              <div class="stat"><b id="stDays">0</b><span>本周练习天数</span></div>
+              <div class="stat"><b id="stSpeak">0</b><span>能说出来</span></div>
+            </div>
+            <div class="panel">
+              <h3>不会的内容 · 帮她复习</h3>
+              <p class="note">按说不上来的次数排序，可以单独标记，也可以一键生成复习卷。</p>
+              <div id="weakList" class="weak-list"></div>
+              <button class="pill small" id="btnReview">一键生成复习卷</button>
+              <div class="sync-state" id="reviewState"></div>
+            </div>
+            <div class="panel">
+              <h3>近 7 天练习量</h3>
+              <div class="bars" id="bars"></div>
+            </div>
+            <div class="panel">
+              <h3>卷子完成情况</h3>
+              <div id="paperDone" class="paper-done"></div>
+            </div>
+            <div class="panel">
+              <h3>练习参数（直接改孩子端）</h3>
+              <div class="setting"><span>单次卡片数</span>
+                <div class="seg small" id="setSize"></div></div>
+              <div class="setting"><span>回炉节奏</span>
+                <div class="seg small" id="setGaps"></div></div>
+              <div class="setting"><span>发音反馈</span><b>录音回放，不打分</b></div>
+            </div>
+            <div class="panel">
+              <h3>演示账号 · 进度文件</h3>
+              <p class="note">进度保存在本机，父母端与孩子端共用一份。换设备时导出进度文件，在另一台导入即可接着练。</p>
+              <div class="btn-row">
+                <button class="pill small" id="btnExport">导出进度</button>
+                <button class="pill small ghost" id="btnImport">导入进度</button>
+                <input type="file" id="fileImport" accept=".json" hidden>
+              </div>
+              <div class="sync-state" id="syncState"></div>
+            </div>
+          </div>
+
+        </div>
+        <nav class="pa-tabs" id="paTabs">
+          <button class="on" data-page="pageInput">录入</button>
+          <button data-page="pagePaper">组卷</button>
+          <button data-page="pageBoard">看板</button>
+        </nav>
+      </section>
+
+    </div>
+  </div>
+  <div class="stage-hint">在线应用 · 父母端与孩子端共享数据 · 顶部「孩子 / 父母」切换角色</div>
+</div>
+
+<script src="assets/library.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
