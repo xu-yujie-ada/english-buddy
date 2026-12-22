@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英语陪练 · 下载安装</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#f4f7f2;color:#25352c;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{background:#fff;border-radius:24px;box-shadow:0 12px 40px rgba(37,53,44,.10);padding:32px 26px;max-width:420px;width:100%;text-align:center}
+.logo{width:76px;height:76px;border-radius:20px;background:#4fb3a5;color:#fff;font-size:40px;font-weight:700;line-height:76px;margin:0 auto 16px}
+h1{font-size:24px;margin:0 0 8px;font-weight:600}
+.sub{font-size:13px;color:#84958a;margin:0 0 26px}
+.btn{display:block;background:#4fb3a5;color:#fff;text-decoration:none;border-radius:28px;padding:16px 20px;font-size:16px;font-weight:600}
+.meta{font-size:12px;color:#84958a;margin:14px 0 24px}
+ol{text-align:left;font-size:13px;line-height:2;color:#4b5d52;padding-left:22px;margin:0 0 20px}
+.note{font-size:11px;line-height:1.7;color:#84958a;margin:0}
+.urlbox{background:#f2f7f3;border-radius:14px;padding:14px 12px;margin:0 0 18px;text-align:left}
+.urlbox-t{font-size:12px;color:#4b5d52;font-weight:600;line-height:1.6;margin-bottom:8px}
+.url{font-size:11px;line-height:1.6;color:#25352c;word-break:break-all;background:#fff;border:1px solid #dfe9e1;border-radius:8px;padding:8px}
+.copy{margin-top:8px;border:0;background:#4fb3a5;color:#fff;border-radius:16px;padding:7px 14px;font-size:12px;font-family:inherit;cursor:pointer}
+@media (max-width:480px){body{padding:14px}.card{padding:26px 18px;border-radius:18px}.url{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">A</div>
+  <h1>英语陪练</h1>
+  <p class="sub">孩子端 / 父母端 · 数据实时共享</p>
+  <a class="btn" href="apk/english-buddy.apk">下载安卓安装包（APK）</a>
+  <div class="meta">版本 1.0 · 约 21 KB · Android 5.0 及以上</div>
+  <ol>
+    <li>点上面按钮下载安装包</li>
+    <li>系统提示「未知来源应用」时选择允许</li>
+    <li>安装完成后打开，联网即可使用</li>
+  </ol>
+  <div class="urlbox">
+    <div class="urlbox-t">完整网址（若显示「链接不完整」，请复制这一行到浏览器打开）</div>
+    <div class="url" id="fullUrl"></div>
+    <button class="copy" id="btnCopy">复制完整网址</button>
+  </div>
+  <p class="note">微信内打不开或下载不了时，点右上角「…」→「在浏览器打开」。应用内加载在线共享空间，需保持联网；首次录音回放会请求麦克风权限。父母端录入的内容，孩子端几秒内自动看到。</p>
+<script>
+var fullUrl=location.href.split('#')[0];
+document.getElementById('fullUrl').textContent=fullUrl;
+document.getElementById('btnCopy').onclick=function(){
+  var t=fullUrl;
+  if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){document.getElementById('btnCopy').textContent='已复制';});}
+  else {var i=document.createElement('textarea');i.value=t;document.body.appendChild(i);i.select();document.execCommand('copy');document.body.removeChild(i);document.getElementById('btnCopy').textContent='已复制';}
+};
+</script>
+</div>
+</body>
+</html>
